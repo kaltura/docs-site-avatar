@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-26.04
+    runs-on: "codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}"
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
