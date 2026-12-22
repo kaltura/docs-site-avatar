@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: "codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}-medium"
+    runs-on: "codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}-large"
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
