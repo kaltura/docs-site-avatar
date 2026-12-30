@@ -164,4 +164,4 @@ npm run test:eval:unit
 node tests/eval/run.mjs
 ```
 
-To make the new tag the default for everyone, change `DEFAULT_TAG` in `scripts/fetch-sdk.mjs`. Nova quotes this tag in her prompt, so a merge that changes that file starts a gated full redeploy, the same as a change to `provision.mjs`.
+To make the new tag the default for everyone, change `DEFAULT_TAG` in `scripts/fetch-sdk.mjs`, and set `DEFAULT_SHA256` to the digest that the `--tag` run above printed. CI refuses a tag without a matching digest. Nova quotes this tag in her prompt, so a merge that changes that file starts a gated full redeploy, the same as a change to `provision.mjs`.

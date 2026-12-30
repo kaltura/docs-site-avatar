@@ -9,8 +9,7 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,16 +17,25 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24-x64-zb
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20
+          package-manager-cache: false
 
-      - run: npm ci
+      # No install scripts. The one this repo needs (fetch-sdk) runs as its own step.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Vendor the pinned SDK (checked against its SHA-256)
+        run: node scripts/fetch-sdk.mjs
 
       - name: Sanity-check server/provision.mjs parses
         run: node --check server/provision.mjs

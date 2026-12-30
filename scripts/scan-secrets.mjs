@@ -81,10 +81,14 @@ const PATTERNS = [
   ['generic hex secret (32+ chars)', /\b[0-9a-f]{32,}\b/i],
 ];
 
+// Public digests that look like secrets: a commit SHA pinning an action, and a
+// SHA-256 checksum held in a *SHA256 name. They are removed before matching.
+const PUBLIC_DIGESTS = /\buses:\s*[\w./-]+@[0-9a-f]{40}\b|\b\w*SHA256\b\s*[:=]\s*['"]?[0-9a-f]{64}\b/g;
+
 function scanForPatterns() {
   const offenders = [];
   for (const f of scanFiles()) {
-    const content = read(f);
+    const content = read(f).replace(PUBLIC_DIGESTS, '');
     for (const [name, re] of PATTERNS) {
       const m = content.match(re);
       if (m) offenders.push({ file: f, pattern: name, match: m[0].slice(0, 12) + '…' });

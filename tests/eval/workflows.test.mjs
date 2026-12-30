@@ -76,7 +76,7 @@ function runScriptExpressions(text) {
 }
 
 test('no workflow puts a ${{ }} expression inside a run: script', () => {
-  const files = ['ci.yml', 'eval.yml', 'redeploy.yml'];
+  const files = ['ci.yml', 'eval.yml', 'redeploy.yml', 'security.yml'];
   for (const f of files) assert.deepEqual(runScriptExpressions(wf(f)), [], f);
   assert.deepEqual(runScriptExpressions('steps:\n  - run: echo ${{ github.event_name }}'), ['echo ${{ github.event_name }}'], 'the check itself catches a one-line run');
   assert.deepEqual(runScriptExpressions('steps:\n  - run: |\n      echo "${{ github.actor }}"\n  - run: echo ok'), ['echo "${{ github.actor }}"'], 'and a block run');
