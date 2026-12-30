@@ -1,5 +1,6 @@
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { existsSync } from 'node:fs';
+import { lstat, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 // The sibling checkout docs/GETTING-STARTED.md tells contributors to create
@@ -43,4 +44,14 @@ export function stripSiteDirFlag(argv) {
     if (arr[i - 1] === '--site-dir') return false;
     return true;
   });
+}
+
+/** The checkout comes from another branch. A symlink in it could point a page at a file outside it
+ * (a runner's environment, say) and publish that file, so any symlink under src/ fails the run. */
+export async function assertNoSymlinks(siteDir) {
+  const src = join(siteDir, 'src');
+  const entries = await readdir(src, { recursive: true, withFileTypes: true });
+  const link = (await lstat(src)).isSymbolicLink() ? src
+    : entries.filter((e) => e.isSymbolicLink()).map((e) => join(e.parentPath, e.name))[0];
+  if (link) throw new Error(`the docs checkout has a symbolic link, which is not allowed: ${link}`);
 }

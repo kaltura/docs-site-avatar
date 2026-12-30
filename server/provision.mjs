@@ -73,7 +73,7 @@ import {
 } from '../vendor/sdk/src/management/index.js';
 import { loadEnv } from '../load-env.mjs';
 import { ensureDigest } from './digest.mjs';
-import { resolveSiteDir, stripSiteDirFlag } from '../site-root.mjs';
+import { resolveSiteDir, stripSiteDirFlag, assertNoSymlinks } from '../site-root.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -444,6 +444,7 @@ export function docsFromManifest(manifest) {
 /** Every page source under `<siteDir>/src`, as paths relative to it. Every `.md` there is a page
  * except the Eleventy data and include folders. */
 export async function listSourceFiles(siteDir) {
+  await assertNoSymlinks(siteDir);
   const all = await readdir(join(siteDir, 'src'), { recursive: true });
   return all.map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.md') && !/^_(data|includes)\//.test(f));
 }

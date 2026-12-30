@@ -11,7 +11,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { resolveSiteDir } from '../../site-root.mjs';
+import { resolveSiteDir, assertNoSymlinks } from '../../site-root.mjs';
 import { validateSectionsManifest } from '../../vendor/sdk/src/management/index.js';
 
 // The site's actual published base — the only base a grounded reply may cite (see
@@ -42,6 +42,14 @@ async function loadManifest(siteDir, fetchImpl) {
   return validateSectionsManifest(JSON.parse(text));
 }
 
+/** nav.js is generated as `module.exports = <JSON>;`. Parse the JSON instead of importing the
+ * file: the eval holds the admin secret, so it must not run code from the site checkout. */
+export function parseNav(text) {
+  const m = /^module\.exports = (\[[\s\S]*\]);\s*$/m.exec(text);
+  if (!m) throw new Error('nav.js is not in the generated `module.exports = [...];` form');
+  return JSON.parse(m[1]);
+}
+
 /** The SDK tag the home page's quick-start pins its jsDelivr import to, e.g. `v1.17.0`; null if
  * the page has no such pin. Read live so the eval's version probe can never go stale. */
 export function quickStartSdkTag(indexMd) {
@@ -55,10 +63,9 @@ export function quickStartSdkTag(indexMd) {
  */
 export async function loadSiteData(opts = {}) {
   const siteDir = opts.siteDir || resolveSiteDir();
-  const navPath = join(siteDir, 'src', '_data', 'nav.js');
-  const navModule = await import(`file://${navPath}?t=${Date.now()}`);
+  await assertNoSymlinks(siteDir);
   /** @type {{group:string, pages:{title:string,url:string}[]}[]} */
-  const nav = navModule.default;
+  const nav = parseNav(await readFile(join(siteDir, 'src', '_data', 'nav.js'), 'utf8'));
 
   const routes = [{ group: 'Home', title: 'Home', url: '/', file: 'index.md' }];
   for (const section of nav) {
