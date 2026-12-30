@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.env.AGENTIC_PARTNER_ID ||= 'test-partner';
 process.env.AGENTIC_ADMIN_SECRET ||= 'test-secret';
-const { VERIFY_WAIT_DEFAULT_MIN } = await import('../../server/provision.mjs');
+const { VERIFY_WAIT_DEFAULT_MIN, listSourceFiles } = await import('../../server/provision.mjs');
+const { parseNav } = await import('./site-data.mjs');
 
 const wf = (name) => readFileSync(fileURLToPath(new URL(`../../.github/workflows/${name}`, import.meta.url)), 'utf8');
 const redeploy = wf('redeploy.yml');
@@ -76,8 +79,23 @@ function runScriptExpressions(text) {
 }
 
 test('no workflow puts a ${{ }} expression inside a run: script', () => {
-  const files = ['ci.yml', 'eval.yml', 'redeploy.yml'];
+  const files = ['ci.yml', 'eval.yml', 'redeploy.yml', 'security.yml'];
   for (const f of files) assert.deepEqual(runScriptExpressions(wf(f)), [], f);
   assert.deepEqual(runScriptExpressions('steps:\n  - run: echo ${{ github.event_name }}'), ['echo ${{ github.event_name }}'], 'the check itself catches a one-line run');
   assert.deepEqual(runScriptExpressions('steps:\n  - run: |\n      echo "${{ github.actor }}"\n  - run: echo ok'), ['echo "${{ github.actor }}"'], 'and a block run');
+});
+
+test('the site checkout is read as data: nav.js is parsed, never run', () => {
+  assert.deepEqual(parseNav('// generated\nmodule.exports = [\n  { "group": "A", "pages": [] }\n];\n'), [{ group: 'A', pages: [] }]);
+  assert.throws(() => parseNav('globalThis.ran = true; module.exports = [];'), /generated/);
+  assert.throws(() => parseNav('module.exports = [process.env];\n'));
+});
+
+test('a symbolic link in the site checkout fails the run', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'site-'));
+  mkdirSync(join(dir, 'src', 'guides'), { recursive: true });
+  writeFileSync(join(dir, 'src', 'index.md'), '# Home');
+  assert.deepEqual(await listSourceFiles(dir), ['index.md']);
+  symlinkSync('/etc/hosts', join(dir, 'src', 'guides', 'page.md'));
+  await assert.rejects(listSourceFiles(dir), /symbolic link/);
 });

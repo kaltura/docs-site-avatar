@@ -1,0 +1,6 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      # eval.yml runs after "Redeploy Nova". It checks out main only, and its gate job requires a
+      # run of this repository on main that was not a pull request.
+      - eval.yml

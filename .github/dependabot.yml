@@ -9,10 +9,16 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Wait 7 days before proposing a new version, so a bad release has time to be pulled.
+    cooldown:
+      default-days: 7
 
-  # CI workflows pin GitHub Actions by floating tag (@v7) — Dependabot keeps those
-  # current.
+  # CI workflows pin GitHub Actions to commit SHA (with a trailing version
+  # comment). Dependabot updates both.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    # Wait 7 days before proposing a new version, so a bad release has time to be pulled.
+    cooldown:
+      default-days: 7

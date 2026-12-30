@@ -84,7 +84,7 @@ Exits non-zero when `summary.healthy` is false (any release-blocking failure, or
 
 | Flag / env | Effect |
 |---|---|
-| `--tag vX.Y.Z` / `--tag=vX.Y.Z` | Vendor this tag instead of the default (`DEFAULT_TAG` in `scripts/fetch-sdk.mjs`) |
+| `--tag vX.Y.Z` / `--tag=vX.Y.Z` | Vendor this tag instead of the default (`DEFAULT_TAG` in `scripts/fetch-sdk.mjs`). Refused when `CI` is set. The default tag must match `DEFAULT_SHA256` or nothing is written |
 | `SDK_TAG` | Same, read when `--tag` is omitted |
 | `--force` | Re-fetch even if `vendor/sdk/.sdk-tag` already matches the target tag |
 
