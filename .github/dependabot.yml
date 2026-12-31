@@ -17,6 +17,11 @@ updates:
   # comment). Dependabot updates both.
   - package-ecosystem: "github-actions"
     directory: "/"
+    # CodeQL fails when init and analyze run different versions, so they move in one PR.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
     schedule:
       interval: "weekly"
     # Wait 7 days before proposing a new version, so a bad release has time to be pulled.
